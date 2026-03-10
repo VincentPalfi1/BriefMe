@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BriefMe — Meeting Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:       #16141a;
+  --bg2:      #1c1a22;
+  --bg3:      #211f28;
+  --surf:     #241f2d;
+  --surf2:    #2a2535;
+  --border:   #2e2a3a;
+  --border2:  #3a3548;
+  --cream:    #f0ece4;
+  --cream2:   #c8c2b8;
+  --muted:    #7a7488;
+  --faint:    #1f1c28;
+  --indigo:   #7c6fff;
+  --indigo-b: rgba(124,111,255,.15);
+  --indigo-bg:rgba(124,111,255,.07);
+  --green:    #4ade80;
+  --green-bg: rgba(74,222,128,.07);
+  --green-b:  rgba(74,222,128,.2);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: .45;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2.5rem; position: relative; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+  background: rgba(22,20,26,.9); backdrop-filter: blur(16px);
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 2.5rem;
+  height: 56px; display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.25rem; letter-spacing: -.01em; color: var(--cream);
+}
+.logo-dot { color: var(--indigo); }
+.nav-links { display: flex; gap: 2.2rem; }
+.nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .15s; }
+.nav-links a:hover { color: var(--cream); }
+.nav-pill {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--indigo-bg); border: 1px solid var(--indigo-b);
+  padding: .4rem 1.1rem; cursor: pointer; transition: background .15s;
+  font-size: 13px; font-weight: 500; color: #a39fff;
+  font-family: 'Inter', sans-serif;
+}
+.nav-pill:hover { background: rgba(124,111,255,.14); }
+.nav-pill-dot { width: 6px; height: 6px; background: var(--indigo); border-radius: 50%; animation: blink 2.2s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── HERO ── */
+.hero {
+  padding: 130px 0 90px;
+  display: grid; grid-template-columns: 1.05fr .95fr;
+  gap: 5rem; align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 1.5rem;
+}
+.eyebrow-line { width: 24px; height: 1px; background: var(--border2); }
+
+h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.8rem, 4.5vw, 4rem);
+  line-height: 1.06; letter-spacing: -.025em; font-weight: 400;
+  color: var(--cream); margin-bottom: 1.4rem;
+}
+h1 em { font-style: italic; color: #b8b0ff; }
+
+.hero-desc {
+  font-size: .97rem; color: var(--cream2); line-height: 1.8;
+  margin-bottom: 2.4rem; max-width: 430px; font-weight: 300;
+}
+.input-group { margin-bottom: .85rem; }
+.input-row { display: flex; }
+.email-in {
+  flex: 1; padding: .7rem 1.1rem;
+  background: var(--surf); border: 1px solid var(--border2); border-right: none;
+  color: var(--cream); font-family: 'Inter', sans-serif; font-size: 13.5px;
+  outline: none; transition: border-color .15s;
+}
+.email-in::placeholder { color: var(--muted); }
+.email-in:focus { border-color: var(--indigo); }
+.submit-btn {
+  padding: .7rem 1.4rem; background: var(--indigo); border: none; cursor: pointer;
+  color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+  letter-spacing: -.01em; transition: background .15s; white-space: nowrap;
+}
+.submit-btn:hover { background: #6b5ef5; }
+.fine-print { font-size: 12px; color: var(--muted); }
+.fine-print b { color: var(--cream2); font-weight: 500; }
+.succ {
+  display: none; font-size: 13px; color: var(--green);
+  padding: .7rem 1rem; background: var(--green-bg); border: 1px solid var(--green-b);
+  margin-bottom: .85rem;
+}
+
+/* ── BRIEF CARD ── */
+.brief-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  box-shadow: 0 0 0 1px var(--border), 0 24px 60px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.2);
+  position: relative;
+}
+.brief-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--indigo), #b8b0ff);
+}
+.bc-bar {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .65rem 1rem; background: var(--bg3); border-bottom: 1px solid var(--border);
+}
+.bcd { width: 9px; height: 9px; border-radius: 50%; }
+.bc-filename { font-size: 11px; color: var(--muted); margin-left: .4rem; }
+.bc-inner { padding: 1.3rem 1.5rem; }
+.bc-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
+.bc-mtitle { font-family: 'Instrument Serif', serif; font-size: 1.05rem; color: var(--cream); line-height: 1.25; }
+.bc-mtime { font-size: 11px; color: var(--muted); margin-top: .2rem; }
+.bc-status { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: .22rem .6rem; background: var(--indigo-bg); border: 1px solid var(--indigo-b); color: #a39fff; white-space: nowrap; }
+.bc-sec { margin-bottom: 1rem; }
+.bc-sec:last-child { margin-bottom: 0; }
+.bcsec-label { font-size: 10px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+.bc-row { font-size: 12.5px; color: var(--cream2); line-height: 1.5; padding: .35rem .75rem; background: var(--faint); border-left: 2px solid var(--border2); margin-bottom: .3rem; font-weight: 300; }
+.bc-row:last-child { margin-bottom: 0; }
+.bc-callout { font-size: 12.5px; color: var(--cream2); line-height: 1.65; padding: .65rem .85rem; background: rgba(124,111,255,.05); border-left: 2px solid var(--indigo); font-style: italic; font-weight: 300; }
+.bc-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+.bc-chip { font-size: 11px; color: var(--cream2); padding: .25rem .65rem; border: 1px solid var(--border2); background: var(--faint); font-weight: 400; }
+
+/* ── DIVIDER STRIP ── */
+.strip {
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  background: var(--bg2); padding: 1.1rem 0;
+}
+.strip-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 2.5rem;
+  display: flex; align-items: center; gap: 3rem;
+}
+.strip-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; padding-right: 2.5rem; border-right: 1px solid var(--border); }
+.strip-items { display: flex; flex-wrap: wrap; gap: 2.5rem; }
+.strip-item { font-size: 12.5px; color: var(--muted); font-weight: 400; transition: color .15s; }
+.strip-item:hover { color: var(--cream2); }
+
+/* ── STATS ── */
+.stats-row {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.stats-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 2.5rem;
+  display: grid; grid-template-columns: repeat(4,1fr);
+}
+.stat { padding: 2.4rem 1.5rem; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat-n {
+  font-family: 'Instrument Serif', serif;
+  font-size: 2.8rem; font-weight: 400; color: var(--cream); line-height: 1;
+}
+.stat-l { font-size: 12.5px; color: var(--muted); margin-top: .4rem; line-height: 1.55; max-width: 120px; font-weight: 300; }
+
+/* ── SECTION ── */
+.section { padding: 80px 0; border-top: 1px solid var(--border); }
+.section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 1rem;
+}
+h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2rem, 3.2vw, 2.9rem); font-weight: 400;
+  line-height: 1.1; letter-spacing: -.02em; color: var(--cream); margin-bottom: .8rem;
+}
+h2 em { font-style: italic; color: #b8b0ff; }
+.section-sub { font-size: .93rem; color: var(--muted); line-height: 1.8; max-width: 440px; font-weight: 300; }
+
+/* ── HOW GRID ── */
+.how-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--border); margin-top: 3rem;
+}
+.how-cell { padding: 2.2rem 2rem; border-right: 1px solid var(--border); }
+.how-cell:last-child { border-right: none; }
+.cell-n {
+  font-family: 'Instrument Serif', serif; font-size: 2rem;
+  color: var(--border2); line-height: 1; margin-bottom: 1.2rem;
+}
+.cell-title { font-size: .88rem; font-weight: 600; color: var(--cream); margin-bottom: .5rem; letter-spacing: -.01em; }
+.cell-desc { font-size: .82rem; color: var(--muted); line-height: 1.8; font-weight: 300; }
+
+/* ── FEAT GRID ── */
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--border); margin-top: 3rem;
+}
+.feat { padding: 2rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg2); transition: background .2s; }
+.feat:hover { background: var(--bg3); }
+.feat:nth-child(3n) { border-right: none; }
+.feat:nth-last-child(-n+3) { border-bottom: none; }
+.feat-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--indigo); margin-bottom: .7rem; opacity: .8; }
+.feat-title { font-size: .88rem; font-weight: 600; color: var(--cream); margin-bottom: .4rem; letter-spacing: -.01em; }
+.feat-desc { font-size: .8rem; color: var(--muted); line-height: 1.8; font-weight: 300; }
+
+/* ── ACCESSIBILITY ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.feat-title, .cell-title { font-size: .88rem; font-weight: 600; color: var(--cream); margin: 0 0 .4rem; letter-spacing: -.01em; }
+
+/* ── DOT COLORS ── */
+.dot-red    { background: #ff5f56; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green  { background: #27c93f; }
+
+/* ── TALLY POPUP ── */
+.popup-trigger {
+  padding: .7rem 1.8rem;
+  font-size: 14px; font-weight: 500; letter-spacing: -.01em;
+}
+
+/* ── TESTIMONIALS ── */
+.testi-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--border); margin-top: 3rem;
+}
+.testi { padding: 2.2rem 2rem; border-right: 1px solid var(--border); background: var(--bg2); }
+.testi:last-child { border-right: none; }
+.testi-mark {
+  font-family: 'Instrument Serif', serif; font-size: 3rem;
+  color: var(--border2); line-height: .8; margin-bottom: 1rem;
+}
+.testi-text { font-family: 'Instrument Serif', serif; font-size: .98rem; font-style: italic; color: var(--cream2); line-height: 1.7; margin-bottom: 1.5rem; }
+.testi-rule { width: 28px; height: 1px; background: var(--border2); margin-bottom: 1rem; }
+.testi-name { font-size: .82rem; font-weight: 600; color: var(--cream); letter-spacing: -.01em; }
+.testi-role { font-size: .75rem; color: var(--muted); margin-top: .15rem; font-weight: 300; }
+
+/* ── PRICING ── */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--border); margin-top: 3rem;
+}
+.plan { padding: 2.2rem 2rem; border-right: 1px solid var(--border); background: var(--bg2); }
+.plan:last-child { border-right: none; }
+.plan.featured { background: var(--surf); }
+.plan-tier { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.1rem; }
+.plan-price { font-family: 'Instrument Serif', serif; font-size: 2.8rem; font-weight: 400; color: var(--cream); line-height: 1; }
+.plan-cadence { font-size: 12px; color: var(--muted); margin-top: .25rem; margin-bottom: 1rem; font-weight: 300; }
+.plan-desc { font-size: .8rem; color: var(--muted); line-height: 1.7; padding-bottom: 1.4rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--border); font-weight: 300; }
+.plan-feats { display: flex; flex-direction: column; gap: .55rem; margin-bottom: 2rem; }
+.pf { font-size: .8rem; color: var(--cream2); display: flex; gap: .55rem; font-weight: 300; }
+.pf::before { content: '—'; color: var(--border2); flex-shrink: 0; font-size: .75rem; }
+.plan-btn {
+  width: 100%; padding: .7rem; font-size: 13px; font-weight: 500;
+  font-family: 'Inter', sans-serif; letter-spacing: -.01em; cursor: pointer;
+  transition: all .15s; background: transparent;
+  color: var(--cream2); border: 1px solid var(--border2);
+}
+.plan-btn:hover { border-color: var(--indigo); color: #a39fff; }
+.plan.featured .plan-btn { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.plan.featured .plan-btn:hover { background: #6b5ef5; }
+
+/* ── FINAL CTA ── */
+.final-cta { border-top: 1px solid var(--border); padding: 90px 0; }
+.final-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.final-sub { font-size: .93rem; color: var(--muted); line-height: 1.8; max-width: 380px; margin: 1rem 0 2.2rem; font-weight: 300; }
+.final-row { display: flex; margin-bottom: .8rem; }
+.final-in {
+  flex: 1; padding: .7rem 1.1rem; background: var(--surf);
+  border: 1px solid var(--border2); border-right: none;
+  color: var(--cream); font-family: 'Inter', sans-serif; font-size: 13.5px;
+  outline: none; transition: border-color .15s;
+}
+.final-in::placeholder { color: var(--muted); }
+.final-in:focus { border-color: var(--indigo); }
+.final-btn {
+  padding: .7rem 1.4rem; background: var(--indigo); border: none; cursor: pointer;
+  color: #fff; font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 500; transition: background .15s;
+}
+.final-btn:hover { background: #6b5ef5; }
+.final-fine { font-size: 12px; color: var(--muted); font-weight: 300; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border); background: var(--bg2);
+  padding: 1.5rem 2.5rem;
+}
+.foot-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.foot-logo { font-family: 'Instrument Serif', serif; font-size: 1rem; color: var(--cream); }
+.foot-links { display: flex; gap: 2rem; }
+.foot-links a { font-size: 12px; color: var(--muted); text-decoration: none; transition: color .15s; }
+.foot-links a:hover { color: var(--cream2); }
+.foot-copy { font-size: 12px; color: var(--muted); }
+
+/* ── ANIMATION ── */
+.fade { opacity: 0; transform: translateY(14px); transition: opacity .65s ease, transform .65s ease; }
+.fade.in { opacity: 1; transform: none; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px) {
+  .hero { grid-template-columns: 1fr; gap: 3rem; padding: 110px 0 70px; }
+  .how-grid, .testi-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .how-cell, .testi, .plan { border-right: none; border-bottom: 1px solid var(--border); }
+  .how-cell:last-child, .testi:last-child, .plan:last-child { border-bottom: none; }
+  .feat-grid { grid-template-columns: 1fr 1fr; }
+  .feat:nth-child(3n) { border-right: 1px solid var(--border); }
+  .feat:nth-child(2n) { border-right: none; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(2) { border-right: none; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .stat:nth-child(3) { border-right: 1px solid var(--border); }
+  .final-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .nav-links { display: none; }
+}
+@media(max-width:600px) {
+  .container, .foot-inner { padding: 0 1.5rem; }
+  .hero { padding: 100px 1.5rem 60px; }
+  .strip-inner { flex-direction: column; gap: .8rem; }
+  .strip-label { border-right: none; padding-right: 0; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .feat:nth-child(n) { border-right: none; border-bottom: 1px solid var(--border); }
+  .feat:last-child { border-bottom: none; }
+  .input-row, .final-row { flex-direction: column; }
+  .email-in, .final-in { border-right: 1px solid var(--border2); border-bottom: 1px solid var(--border2); }
+  .stats-inner { grid-template-columns: 1fr 1fr; padding: 0 1.5rem; }
+  .foot-inner { flex-direction: column; gap: 1rem; text-align: center; }
+  .foot-links { flex-wrap: wrap; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">BriefMe<span class="logo-dot">.</span></div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <button class="nav-pill" type="button" id="nav-cta-btn" aria-label="Request Early Access — scroll to sign up form">
+      <span class="nav-pill-dot" aria-hidden="true"></span>
+      Request Early Access
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="eyebrow-line"></span>
+        Meeting Intelligence Platform
+      </div>
+      <h1>Know everything<br>before you<br><em>walk in.</em></h1>
+      <p class="hero-desc">BriefMe automatically scans your emails, Slack messages and documents — and delivers a structured brief 15 minutes before every meeting. Zero effort. Complete context.</p>
+      <div class="input-group">
+        <button class="submit-btn popup-trigger" type="button" data-tally-open="RG4jkv" data-tally-overlay="1" data-tally-emoji-text="✉️" data-tally-emoji-animation="wave">
+          Request Early Access →
+        </button>
+      </div>
+      <p class="fine-print">No credit card required &nbsp;·&nbsp; <b>847 professionals</b> already waiting</p>
+    </div>
+    <div>
+      <div class="brief-card" role="img" aria-label="Example BriefMe meeting brief">
+        <div class="bc-bar">
+          <div class="bcd dot-red"   aria-hidden="true"></div>
+          <div class="bcd dot-yellow" aria-hidden="true"></div>
+          <div class="bcd dot-green" aria-hidden="true"></div>
+          <span class="bc-filename">BriefMe — Meeting Brief Ready</span>
+        </div>
+        <div class="bc-inner">
+          <div class="bc-head">
+            <div>
+              <h3 class="bc-mtitle">Q3 Business Review · Acme Inc.</h3>
+              <div class="bc-mtime">Today · 2:00 PM · Zoom · 14 minutes away</div>
+            </div>
+            <div class="bc-status">Ready</div>
+          </div>
+          <div class="bc-sec">
+            <div class="bcsec-label">Attendees</div>
+            <div class="bc-row">Sarah Miller — Head of Product · Last contact 12 days ago</div>
+            <div class="bc-row">Tom Beck — CFO · First meeting, no prior contact</div>
+          </div>
+          <div class="bc-sec">
+            <div class="bcsec-label">Key Context</div>
+            <div class="bc-callout">Sarah raised the question of an annual billing discount in her last email (Jun 12). This point is still unresolved and should be addressed today.</div>
+          </div>
+          <div class="bc-sec">
+            <div class="bcsec-label">Open Items</div>
+            <div class="bc-row">Proposal v3.pdf sent Jun 8 — no reply received</div>
+            <div class="bc-row">HubSpot integration demo was committed — not yet scheduled</div>
+          </div>
+          <div class="bc-sec">
+            <div class="bcsec-label">Suggested Topics</div>
+            <div class="bc-chips">
+              <span class="bc-chip">Annual discount</span>
+              <span class="bc-chip">Proposal v3</span>
+              <span class="bc-chip">HubSpot demo</span>
+              <span class="bc-chip">Intro: Tom Beck</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTEGRATIONS STRIP -->
+<div class="strip fade">
+  <div class="strip-inner">
+    <span class="strip-label">Integrations</span>
+    <div class="strip-items">
+      <span class="strip-item">Google Calendar</span>
+      <span class="strip-item">Gmail</span>
+      <span class="strip-item">Outlook</span>
+      <span class="strip-item">Slack</span>
+      <span class="strip-item">Notion</span>
+      <span class="strip-item">HubSpot</span>
+      <span class="strip-item">Google Drive</span>
+      <span class="strip-item">Salesforce</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row fade">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-n">73%</div>
+      <div class="stat-l">of meetings are considered underprepared</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">23 min</div>
+      <div class="stat-l">spent on manual meeting prep daily</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">30 sec</div>
+      <div class="stat-l">to read a complete BriefMe brief</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">1-click</div>
+      <div class="stat-l">setup, then automatic forever</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section fade" id="how">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2>Three steps.<br><em>Automatic</em> after that.</h2>
+      <div class="how-grid">
+      <div class="how-cell">
+        <div class="cell-n" aria-hidden="true">01</div>
+        <h3 class="cell-title">Connect your tools</h3>
+        <div class="cell-desc">Authorize Google Calendar, Gmail, Slack and Notion via one-click OAuth. No configuration, no API keys. Ready in under two minutes.</div>
+      </div>
+      <div class="how-cell">
+        <div class="cell-n" aria-hidden="true">02</div>
+        <h3 class="cell-title">BriefMe works silently</h3>
+        <div class="cell-desc">Fifteen minutes before every calendar event, BriefMe scans your connected tools, identifies what is relevant, and assembles a concise brief.</div>
+      </div>
+      <div class="how-cell">
+        <div class="cell-n" aria-hidden="true">03</div>
+        <h3 class="cell-title">Enter every meeting prepared</h3>
+        <div class="cell-desc">A structured summary is delivered to your desktop or phone. Read it in thirty seconds. Walk in with the full picture.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section fade" id="features">
+  <div class="container">
+    <div class="section-label">Features</div>
+    <h2>Built for the way<br><em>professionals</em> actually work.</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-label">Automation</div>
+        <h3 class="feat-title">Fully automatic delivery</h3>
+        <div class="feat-desc">Briefs appear without any action on your part. BriefMe monitors your calendar continuously and prepares each brief in advance, every time.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-label">Intelligence</div>
+        <h3 class="feat-title">Signal, not noise</h3>
+        <div class="feat-desc">The AI filters out irrelevant history and surfaces only the context that matters for each specific meeting, attendee, and agenda.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-label">Continuity</div>
+        <h3 class="feat-title">Open items tracking</h3>
+        <div class="feat-desc">BriefMe identifies commitments, unanswered questions and follow-ups from past exchanges — and resurfaces them at the right moment.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-label">Collaboration</div>
+        <h3 class="feat-title">Shareable team briefs</h3>
+        <div class="feat-desc">Share a brief with colleagues before a joint call so the entire team enters with the same context — no pre-sync required.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-label">Security</div>
+        <h3 class="feat-title">Private by design</h3>
+        <div class="feat-desc">All processing happens in real time. Your data is never stored on our servers. End-to-end encrypted and SOC 2 Type II compliant.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-label">Availability</div>
+        <h3 class="feat-title">Desktop, browser &amp; mobile</h3>
+        <div class="feat-desc">Receive briefs as a native notification, in your browser extension, or on your phone — wherever you happen to be before the meeting.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="section fade">
+  <div class="container">
+    <div class="section-label">Early feedback</div>
+    <h2>What professionals<br><em>are saying.</em></h2>
+    <div class="testi-grid">
+      <div class="testi">
+        <div class="testi-mark">"</div>
+        <p class="testi-text">I walk into every client call as though I spent an hour preparing. The quality of my conversations has measurably improved — and it costs me nothing in time.</p>
+        <div class="testi-rule"></div>
+        <div class="testi-name">Marcus T.</div>
+        <div class="testi-role">Account Executive, B2B SaaS · Berlin</div>
+      </div>
+      <div class="testi">
+        <div class="testi-mark">"</div>
+        <p class="testi-text">As a consultant running twelve meetings a day across different clients, having full context for each one is simply not possible without a tool like this.</p>
+        <div class="testi-rule"></div>
+        <div class="testi-name">Julia K.</div>
+        <div class="testi-role">Senior Consultant, Deloitte · Munich</div>
+      </div>
+      <div class="testi">
+        <div class="testi-mark">"</div>
+        <p class="testi-text">My colleagues consistently ask how I always seem to know the full background before a meeting. I consider BriefMe a professional advantage I have no intention of sharing.</p>
+        <div class="testi-rule"></div>
+        <div class="testi-name">Daniel R.</div>
+        <div class="testi-role">Product Manager, Fintech · Zurich</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="section fade" id="pricing">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2>Transparent pricing.<br><em>No surprises.</em></h2>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-tier">Starter</div>
+        <div class="plan-price">$0</div>
+        <div class="plan-cadence">Free forever</div>
+        <div class="plan-desc">For individuals who want to experience BriefMe before committing.</div>
+        <div class="plan-feats">
+          <div class="pf">5 briefs per month</div>
+          <div class="pf">Gmail &amp; Google Calendar</div>
+          <div class="pf">Core AI summaries</div>
+          <div class="pf">Mobile notifications</div>
+        </div>
+        <button class="plan-btn" type="button" data-scroll-to="final-cta">Get started free</button>
+      </div>
+      <div class="plan featured">
+        <div class="plan-tier">Professional</div>
+        <div class="plan-price">$12</div>
+        <div class="plan-cadence">Per month, billed monthly</div>
+        <div class="plan-desc">For professionals with a full calendar who cannot afford to be underprepared.</div>
+        <div class="plan-feats">
+          <div class="pf">Unlimited briefs</div>
+          <div class="pf">All integrations</div>
+          <div class="pf">Open items tracking</div>
+          <div class="pf">Shareable team briefs</div>
+          <div class="pf">Priority support</div>
+        </div>
+        <button class="plan-btn" type="button" data-scroll-to="final-cta">Start free trial</button>
+      </div>
+      <div class="plan">
+        <div class="plan-tier">Enterprise</div>
+        <div class="plan-price">$9</div>
+        <div class="plan-cadence">Per seat, billed monthly</div>
+        <div class="plan-desc">For teams that need shared context, admin controls and enterprise-grade security.</div>
+        <div class="plan-feats">
+          <div class="pf">Everything in Professional</div>
+          <div class="pf">Shared team workspace</div>
+          <div class="pf">SSO &amp; admin controls</div>
+          <div class="pf">Salesforce integration</div>
+          <div class="pf">Dedicated account manager</div>
+        </div>
+        <button class="plan-btn" type="button" data-scroll-to="final-cta">Contact sales</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final-cta fade" id="final-cta">
+  <div class="container">
+    <div class="final-grid">
+      <div>
+        <div class="section-label">Get started</div>
+        <h2>Your next meeting<br>is in <em>15 minutes.</em></h2>
+        <p class="final-sub">Join 847 professionals already on the waitlist. Free plan available. No credit card required to get started.</p>
+        <div class="final-row">
+          <button class="final-btn popup-trigger" type="button" data-tally-open="RG4jkv" data-tally-overlay="1" data-tally-emoji-text="✉️" data-tally-emoji-animation="wave" style="width:100%; padding:.7rem 1.4rem; font-size:14px;">
+            Request Access →
+          </button>
+        </div>
+        <p class="final-fine">Takes 2 minutes to set up &nbsp;·&nbsp; Cancel anytime</p>
+      </div>
+      <div>
+        <div class="brief-card" role="img" aria-label="Example BriefMe investor meeting brief">
+          <div class="bc-bar">
+            <div class="bcd dot-red"    aria-hidden="true"></div>
+            <div class="bcd dot-yellow" aria-hidden="true"></div>
+            <div class="bcd dot-green"  aria-hidden="true"></div>
+            <span class="bc-filename">BriefMe — 3 briefs ready today</span>
+          </div>
+          <div class="bc-inner">
+            <div class="bc-head">
+              <div>
+                <h3 class="bc-mtitle">Investor Update · Series A</h3>
+                <div class="bc-mtime">Today · 4:30 PM · 8 minutes away</div>
+              </div>
+              <div class="bc-status">Ready</div>
+            </div>
+            <div class="bc-sec">
+              <div class="bcsec-label">Key Context</div>
+              <div class="bc-callout">Investor last asked about Q3 churn rate in the October board deck. Updated figure (2.1%) was never formally communicated. Address proactively.</div>
+            </div>
+            <div class="bc-sec">
+              <div class="bcsec-label">Open Items</div>
+              <div class="bc-row">Term sheet follow-up email sent Oct 14 — no reply received</div>
+              <div class="bc-row">Product roadmap deck was requested in the last meeting</div>
+            </div>
+            <div class="bc-sec">
+              <div class="bcsec-label">Suggested Topics</div>
+              <div class="bc-chips">
+                <span class="bc-chip">Q3 churn update</span>
+                <span class="bc-chip">Term sheet status</span>
+                <span class="bc-chip">Roadmap deck</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-logo">BriefMe.</div>
+    <div class="foot-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Security</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="foot-copy">© 2025 BriefMe, Inc.</div>
+  </div>
+</footer>
+
+<script>
+// ── Fade-in on scroll ──
+const obs = new IntersectionObserver(
+  entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+  }),
+  { threshold: .07 }
+);
+document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+
+// ── Scroll helpers ──
+function scrollToFinalCta() {
+  document.getElementById('final-cta').scrollIntoView({ behavior: 'smooth' });
+}
+document.getElementById('nav-cta-btn').addEventListener('click', scrollToFinalCta);
+document.querySelectorAll('[data-scroll-to]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.scrollTo);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ── Tally embed loader ──
+var d = document, w = "https://tally.so/widgets/embed.js",
+  v = function() {
+    "undefined" != typeof Tally
+      ? Tally.loadEmbeds()
+      : d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e) { e.src = e.dataset.tallySrc; });
+  };
+if ("undefined" != typeof Tally) v();
+else if (d.querySelector('script[src="' + w + '"]') == null) {
+  var s = d.createElement("script"); s.src = w; s.onload = v; s.onerror = v; d.body.appendChild(s);
+}
+</script>
+<script src="https://tally.so/widgets/embed.js"></script>
+</body>
+</html>
